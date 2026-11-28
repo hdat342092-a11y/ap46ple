@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>App Mẫu</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App Mẫu">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--bg:#f2f2f7;--card:#fff;--text:#111;--sub:#6c6c70;--line:#d1d1d6;--accent:#0066d6;--danger:#d70015;color-scheme:light dark}
+  @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989f;--line:#38383a;--accent:#3d9bff;--danger:#ff6961}}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,system-ui,sans-serif}
+  body{display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+       padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) 24px calc(env(safe-area-inset-left) + 16px)}
+  section{display:none} section.active{display:block}
+  h1{font-size:34px;margin:8px 0 16px}
+  h2{font-size:13px;font-weight:500;color:var(--sub);text-transform:uppercase;margin:20px 4px 8px}
+  .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+  .sub{color:var(--sub);font-size:15px}
+  ol{padding-left:22px} li{margin:6px 0}
+  button.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;margin-top:10px;font:600 17px -apple-system,system-ui,sans-serif;background:var(--accent);color:#fff}
+  button.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--line)}
+  button.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+  button.btn:disabled{opacity:.4}
+  button.btn:active{opacity:.7}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:.5px solid var(--line)}
+  .row:last-child{border:0} .row span:last-child{color:var(--sub);text-align:right}
+  .msg b{display:block} .msg small{color:var(--sub)}
+  nav{display:flex;background:var(--card);border-top:.5px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  nav button{flex:1;border:0;background:none;color:var(--sub);padding:8px 0 6px;font:500 11px -apple-system,system-ui,sans-serif}
+  nav button i{display:block;font-style:normal;font-size:22px;line-height:1.2}
+  nav button.active{color:var(--accent)}
+  #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);background:#222;color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s}
+  #toast.show{opacity:.96}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="home" class="active">
+    <h1>Trang chủ</h1>
+
+    <div class="card" id="installCard" hidden>
+      <b>Cài app lên iPhone</b>
+      <ol>
+        <li>Mở trang này bằng Safari.</li>
+        <li>Chạm nút <b>Chia sẻ</b> (hình vuông có mũi tên lên).</li>
+        <li>Chọn <b>Thêm vào MH chính</b>.</li>
+        <li>Nếu có công tắc <b>Mở dưới dạng ứng dụng web</b>, hãy để bật.</li>
+        <li>Mở app từ icon mới trên màn hình chính.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <b>Thông báo đẩy</b>
+      <p class="sub" id="pushStatus">Đang kiểm tra…</p>
+      <button class="btn" id="btnSubscribe" disabled>Bật thông báo</button>
+      <button class="btn alt" id="btnTest" disabled>Gửi thử qua máy chủ</button>
+      <button class="btn alt" id="btnLocal" disabled>Thử thông báo cục bộ</button>
+    </div>
+  </section>
+
+  <section id="inbox">
+    <h1>Hộp thư</h1>
+    <div id="list"></div>
+    <button class="btn danger" id="btnClear">Xoá lịch sử</button>
+  </section>
+
+  <section id="settings">
+    <h1>Cài đặt</h1>
+    <h2>Thiết bị</h2>
+    <div class="card">
+      <div class="row"><span>Chế độ chạy</span><span id="sMode"></span></div>
+      <div class="row"><span>Quyền thông báo</span><span id="sPerm"></span></div>
+      <div class="row"><span>Máy chủ</span><span id="sApi"></span></div>
+      <div class="row"><span>Mạng</span><span id="sNet"></span></div>
+    </div>
+    <button class="btn danger" id="btnUnsubscribe">Tắt thông báo trên máy này</button>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-tab="home"><i>⌂</i>Trang chủ</button>
+  <button data-tab="inbox"><i>✉︎</i>Hộp thư</button>
+  <button data-tab="settings"><i>⚙︎</i>Cài đặt</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
